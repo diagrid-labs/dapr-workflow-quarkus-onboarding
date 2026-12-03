@@ -37,3 +37,6 @@ target/
 
 # OS
 .DS_Store
+
+# Shared CI scripts
+.ci-shared/
