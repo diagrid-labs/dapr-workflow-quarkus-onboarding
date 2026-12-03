@@ -4,9 +4,16 @@ Onboarding example showing how to build a Dapr Workflow application in Java with
 
 ## Prerequisites
 
-- Java 21 (Quarkus 3.31.x targets `maven.compiler.release=21`)
-- Maven 3.9+
-- Dapr CLI installed and initialized (`dapr init`)
+- Java 21 or newer. The build stops with a clear message on an older JDK.
+- Docker, which Quarkus uses for the Dapr dev services in `quarkus:dev`
+- Dapr CLI 1.19 installed and initialized with Dapr runtime 1.19.2. If you have an older Dapr, reset it first:
+  ```
+  dapr uninstall --all
+  dapr init --runtime-version 1.19.2
+  dapr --version
+  ```
+
+The `./mvnw` wrapper downloads the Maven version it needs, so you don't have to install Maven.
 
 ## Run locally
 
@@ -19,13 +26,53 @@ Onboarding example showing how to build a Dapr Workflow application in Java with
    ```
    dapr run --app-id workflows --app-port 8080 -- ./mvnw quarkus:dev
    ```
-3. The Quarkus Dapr extension auto-registers workflows and activities at startup. Trigger a workflow via the REST endpoints exposed by the app and inspect logs to confirm execution.
+3. The Quarkus Dapr extension auto-registers workflows and activities at startup. Trigger a workflow via the REST endpoints exposed by the app and inspect logs to confirm execution. For example, in a second terminal:
+   ```
+   curl -X POST http://localhost:8080/workflows/start
+   curl http://localhost:8080/workflows/<instance-id>/status
+   ```
+   The first call returns the workflow instance ID, the second returns `"Workflow completed"` once the workflow has finished.
+
+## Inspect the workflows with the Dapr Dev Dashboard
+
+The [Dapr Dev Dashboard](https://github.com/diagridio/dev-dashboard) is a local dev tool that shows the Dapr apps running on your machine. Look at the `SimpleWorkflow` you started in the last step, its activities and their inputs and outputs.
+
+Install it on macOS or Linux:
+
+```sh
+curl -sSL https://raw.githubusercontent.com/diagridio/dev-dashboard/main/scripts/install.sh | sh
+```
+
+Or on Windows (PowerShell):
+
+```powershell
+iwr -useb https://raw.githubusercontent.com/diagridio/dev-dashboard/main/scripts/install.ps1 | iex
+```
+
+Start it while the app is running:
+
+```sh
+diagrid-dev-dashboard
+```
+
+It opens your browser at `http://localhost:9090`. If another process already uses port 9090 (the Dapr sidecar metrics port is 9090 when it runs on your machine), start it on another port with `diagrid-dev-dashboard --port <port>`.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/diagridio/dev-dashboard/main/docs/images/workflow-overview-dark.png">
+  <img alt="Dapr Dev Dashboard: workflow overview" src="https://raw.githubusercontent.com/diagridio/dev-dashboard/main/docs/images/workflow-overview-light.png">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/diagridio/dev-dashboard/main/docs/images/workflow-detail-dark.png">
+  <img alt="Dapr Dev Dashboard: workflow detail" src="https://raw.githubusercontent.com/diagridio/dev-dashboard/main/docs/images/workflow-detail-light.png">
+</picture>
 
 ## Project structure
 
-- `pom.xml` — Maven build with the Quarkus BOM (`3.31.2`) and the `io.quarkiverse.dapr:quarkus-dapr` extension (`2.5.0`).
+- `pom.xml` — Maven build with the Quarkus BOM (`3.40.1`) and the `io.quarkiverse.dapr:quarkus-dapr` extension (`2.6.0`, built on Dapr Java SDK 1.18.1).
 - `src/main/java/io/diagrid/workflows/` — Workflow, activity, and REST endpoint sources.
 - `src/main/resources/application.properties` — enables `quarkus.dapr.workflow`.
+- `src/test/` — tests that run without a Dapr sidecar (`./mvnw verify`).
 
 ## Related
 
