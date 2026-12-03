@@ -68,6 +68,28 @@ class WorkflowsResourceTest {
     }
 
     @Test
+    void statusOfFailedWorkflowReturnsStatusName() {
+        WorkflowState state = mock(WorkflowState.class);
+        when(state.getRuntimeStatus()).thenReturn(WorkflowRuntimeStatus.FAILED);
+        when(client.getWorkflowState("failed-1", true)).thenReturn(state);
+
+        given().when().get("/workflows/failed-1/status")
+                .then()
+                .statusCode(200)
+                .contentType("text/plain")
+                .body(org.hamcrest.Matchers.equalTo("FAILED"));
+    }
+
+    @Test
+    void statusOfUnknownWorkflowIsAServerError() {
+        // The client returns null for an unknown instance. The resource asserts on that, and
+        // surefire runs with assertions enabled, so the caller gets a 500.
+        when(client.getWorkflowState("unknown", true)).thenReturn(null);
+
+        given().when().get("/workflows/unknown/status").then().statusCode(500);
+    }
+
+    @Test
     void getOnStartIsNotAllowed() {
         given().when().get("/workflows/start").then().statusCode(405);
     }

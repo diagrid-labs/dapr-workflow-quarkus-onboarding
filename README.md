@@ -13,6 +13,8 @@ Onboarding example showing how to build a Dapr Workflow application in Java with
   dapr --version
   ```
 
+The Quarkus dev services that `quarkus:dev` starts run their own Dapr containers. `application.properties` pins their daprd image to `daprio/daprd:1.19.2`, to match the runtime above. The extension can't configure the placement and scheduler images (quarkus-dapr 2.6.0), so those two run at its default, 1.18.0. daprd 1.19.2 works with them.
+
 The `./mvnw` wrapper downloads the Maven version it needs, so you don't have to install Maven.
 
 ## Run locally
@@ -71,8 +73,8 @@ It opens your browser at `http://localhost:9090`. If another process already use
 
 - `pom.xml` — Maven build with the Quarkus BOM (`3.40.1`) and the `io.quarkiverse.dapr:quarkus-dapr` extension (`2.6.0`, built on Dapr Java SDK 1.18.1).
 - `src/main/java/io/diagrid/workflows/` — Workflow, activity, and REST endpoint sources.
-- `src/main/resources/application.properties` — enables `quarkus.dapr.workflow`.
-- `src/test/` — tests that run without a Dapr sidecar (`./mvnw verify`).
+- `src/main/resources/application.properties` — enables `quarkus.dapr.workflow` and pins the dev services daprd image.
+- `src/test/` — `./mvnw verify` runs mocked tests and `RealDaprWorkflowTest`, which starts the dev services (Docker needed, daprd tag from `DAPR_IMAGE_TAG`, default `1.19.2`) and runs the workflow over HTTP.
 
 ## Related
 

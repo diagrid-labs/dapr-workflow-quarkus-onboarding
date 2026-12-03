@@ -16,9 +16,10 @@ jobs:
     uses: diagrid-labs/.github/.github/workflows/java-build-test.yml@v1
     with:
       working-directory: .
-      # The tests don't start Dapr containers (the Dapr dev services and the workflow
-      # runtime are off in src/test/resources/application.properties), so nothing is pulled.
-      prepull-images: ""
+      # RealDaprWorkflowTest starts the quarkus-dapr dev services against daprd 1.19.2.
+      # The shared workflow appends the Dapr tag to each entry. Placement and scheduler are
+      # not listed: quarkus-dapr 2.6.0 runs them at 1.18.0 and the test pulls those itself.
+      prepull-images: "daprio/daprd"
 
   notify:
     needs: build
