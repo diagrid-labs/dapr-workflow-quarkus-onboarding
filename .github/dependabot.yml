@@ -1,0 +1,27 @@
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: "/"
+    schedule:
+      interval: weekly
+    groups:
+      dapr:
+        patterns:
+          - "io.dapr*"
+      quarkus:
+        patterns:
+          - "io.quarkus*"
+          - "io.quarkiverse*"
+    ignore:
+      # Quarkus stays on 3.x.
+      - dependency-name: "io.quarkus*"
+        update-types: ["version-update:semver-major"]
+      # quarkus-dapr 2.6.0 is built on Dapr SDK 1.18.1 and Quarkus 3.40
+      # The SDK version comes with the quarkus-dapr extension, so don't bump io.dapr* on its own.
+      # Move quarkus-dapr and the Quarkus BOM by hand when a new quarkus-dapr release ships.
+      - dependency-name: "io.dapr*"
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
