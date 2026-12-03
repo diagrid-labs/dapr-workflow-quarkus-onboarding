@@ -24,7 +24,6 @@ The `./mvnw` wrapper downloads the Maven version it needs, so you don't have to 
    ./mvnw package
    ```
 2. Start the app with a Dapr sidecar:
-   <!-- VERIFY: confirm app-port — Quarkus default is 8080, no explicit override in application.properties -->
    ```
    dapr run --app-id workflows --app-port 8080 -- ./mvnw quarkus:dev
    ```
@@ -74,7 +73,7 @@ It opens your browser at `http://localhost:9090`. If another process already use
 - `pom.xml`: Maven build with the Quarkus BOM (`3.40.1`) and the `io.quarkiverse.dapr:quarkus-dapr` extension (`2.6.0`, built on Dapr Java SDK 1.18.1).
 - `src/main/java/io/diagrid/workflows/`: Workflow, activity, and REST endpoint sources.
 - `src/main/resources/application.properties`: enables `quarkus.dapr.workflow` and pins the dev services daprd image and turns off the dashboard dev service.
-- `src/test/`: `./mvnw verify` runs mocked tests and `RealDaprWorkflowTest`, which starts the dev services (Docker needed, daprd tag from `DAPR_IMAGE_TAG`, default `1.19.2`) and runs the workflow over HTTP.
+- `src/test/`: `./mvnw verify` runs mocked tests and `RealDaprWorkflowTest`, which starts the dev services (Docker needed, daprd tag from `DAPR_IMAGE_TAG`, default `1.19.2`) and runs the workflow over HTTP. In that test, placement and scheduler run at 1.18.0 (the extension limit above) and daprd at the tag from `DAPR_IMAGE_TAG`.
 
 ## Related
 
